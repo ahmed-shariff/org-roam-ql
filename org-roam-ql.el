@@ -1,6 +1,6 @@
 ;;; org-roam-ql.el --- Interface to query and view results from org-roam -*- lexical-binding: t -*-
 
-;; Copyright (C) 2025 Shariff AM Faleel
+;; Copyright (C) 2026 Shariff AM Faleel
 
 ;; Author: Shariff AM Faleel
 ;; Package-Requires: ((emacs "28") (org-roam "2.2.0") (s "1.12.0") (magit-section "3.3.0") (transient "0.4") (dash "2.0"))
@@ -43,8 +43,8 @@
 
 (defcustom org-roam-ql-default-org-roam-buffer-query
   #'org-roam-ql--default-query-for-roam-buffer
-  "The query to use when an org-roam buffer is extended.  Can also be a
-function that returns a query."
+  "Query to use when an org-roam buffer is extended.
+Can also be a function that returns a query."
   :group 'org-roam-ql
   :type '(choice function sexp))
 
@@ -58,19 +58,18 @@ as the current buffer, on both initial rendering and refresh."
   :type 'hook)
 
 (defcustom org-roam-ql-buffer-postrender-functions (list)
-  "Functions to run after a section of an `org-roam-ql-mode' buffer is
-rendered.  Each function accepts no arguments, and is run with the
+  "Functions to run after rendering an `org-roam-ql-mode' buffer section.
+Each function accepts no arguments, and is run with the
 `org-roam-ql-mode' buffer as the current buffer."
   :group 'org-roam-ql
   :type 'hook)
 
 (defcustom org-roam-ql-preview-function #'org-roam-ql-preview-default-function
-  "The preview function used to generate the content of a node's
-preview in `org-roam-ql-mode' buffer.
+  "Function to generate a node's preview in an `org-roam-ql-mode' buffer.
 
 Before calling this, the point will be set to `org-roam-node-point'.
 Will be called with two arguments: (1) The corresponding node, and (2)
-the source-or-query of the corresponding buffer. See
+the source-or-query of the corresponding buffer.  See
 `org-roam-ql-nodes' for what the value of source-or-query can be.
 
 Return a string, or nil to omit the node and its heading.  An empty
@@ -84,7 +83,7 @@ node; see `org-roam-ql-preview-postprocess-functions'."
 
 Before calling this, the point will be set to `org-roam-node-point'.
 Will be called with two arguments: (1) the corresponding node, and (2)
-the source-or-query of the corresponding buffer. See
+the source-or-query of the corresponding buffer.  See
 `org-roam-ql-nodes' for what the value of source-or-query can be."
   :group 'org-roam-ql
   :type 'function)
@@ -123,7 +122,7 @@ and no postprocessors are called."
 This is expected to be a valid `org-roam-ql' query or nil.")
 (defvar-local org-roam-ql--buffer-displayed-filter nil "Filter that produced the results in the buffer.")
 (defvar-local org-roam-ql-buffer-kind nil
-  "The type of query. It can be 'nodes or 'backlinks.")
+  "The type of query.  It can be 'nodes or 'backlinks.")
 (defvar-local org-roam-ql--buffer-displayed-kind nil "The kind which produced the results in the buffer.")
 
 ;; See `kill-all-local-variables'
@@ -142,7 +141,7 @@ if SORT-FN is provided, the returned values will be sorted with it.
 SOURCE-OR-QUERY can be one of the following:
 - A org-roam-ql query.
 - A symbol or string referring to a saved query registered using
-  `org-roam-ql-add-saved-query'. If a string is used, it will be
+  `org-roam-ql-add-saved-query'.  If a string is used, it will be
   interned to a symbol.
 - A string name of a org-roam-ql bookmark.
 - A `buffer-name' of a `org-roam-mode' buffer.
@@ -200,7 +199,7 @@ functions with `org-roam-ql-register-sort-fn'."
             (if (and (listp it) (-all-p #'org-roam-node-p it))
                 it
               (user-error "Function did not expand to list of nodes"))))
-         (_ (user-error "Invalid source-or-query. Got  %S" source-or-query)))
+         (_ (user-error "Invalid source-or-query.  Got  %S" source-or-query)))
        (if-let ((-sort-fn (and sort-fn (org-roam-ql--get-sort-fn sort-fn))))
            (seq-sort -sort-fn it)
          it)))
@@ -211,8 +210,8 @@ functions with `org-roam-ql-register-sort-fn'."
 QUERY can be an org-roam-ql query, a list of params that can be passed
 to `org-roam-db-query' (see `org-roam-ql-nodes') or a function which
 can be used with `org-roam-nodes'.
-NAME can be a string or a symbol. Under the hood, it is stored as a
-symbol. Hence if a string is passed, it will be saved with a symbol
+NAME can be a string or a symbol.  Under the hood, it is stored as a
+symbol.  Hence if a string is passed, it will be saved with a symbol
 with name NAME."
   (declare (indent defun) (doc-string 2))
   (let ((query-symbol (pcase name
@@ -220,7 +219,7 @@ with name NAME."
                          name)
                         ((pred stringp)
                          (intern name))
-                        (_ (user-error "NAME was not a string or symbol.")))))
+                        (_ (user-error "NAME was not a string or symbol")))))
     (cl-assert (or (org-roam-ql--check-if-org-roam-db-parameters query)
                    (and (listp query) (org-roam-ql--check-if-valid-query query))
                    (functionp query))
@@ -259,8 +258,7 @@ internal functions"
 (defun org-roam-ql--node-list ()
   "Return all nodes stored as a list of `org-roam-node's.
 
-Same as `org-roam-node-list', but doesn't treat the aliases as titles.
-"
+Same as `org-roam-node-list', but doesn't treat the aliases as titles."
   (let ((rows (org-roam-db-query
                "SELECT
   id,
@@ -353,8 +351,7 @@ GROUP BY id")))
                                             :refs refs)))))
 
 (defun org-roam-ql--compare-nodes (node1 node2)
-  "Comparison function for nodes.
-The nodes are considerered equal when they have the same id."
+  "Return non-nil when NODE1 and NODE2 have the same ID."
   (s-equals-p (org-roam-node-id node1) (org-roam-node-id node2)))
 
 (defun org-roam-ql--expand-query (query)
@@ -387,9 +384,9 @@ The nodes are considerered equal when they have the same id."
          (t (org-roam-ql--nodes-cached query)))))))
 
 (defun org-roam-ql--process-comparison-function (extraction-function comparison-function query)
-  "Process a predicate. See `org-roam-ql-defpred' for more info on
-EXTRACTION-FUNCTION and COMPARISON-FUNCTION. QUERY will be passed to
-the COMPARISON-FUNCTION."
+  "Process a predicate using EXTRACTION-FUNCTION and COMPARISON-FUNCTION.
+See `org-roam-ql-defpred' for information on these functions.
+QUERY will be passed to COMPARISON-FUNCTION."
   (--filter (let ((val (funcall extraction-function it)))
               (and val
                    (apply comparison-function (append (list val) query))))
@@ -573,6 +570,7 @@ Sets the history as well."
 
 ;; Copied from `elisp-completion-at-point'
 (defun org-roam-ql--completion-at-point ()
+  "Return completion data for the query at point."
   (with-syntax-table emacs-lisp-mode-syntax-table
     (let* ((pos (point))
 	   (beg (condition-case nil
@@ -771,13 +769,14 @@ Ignores the case when matching."
       (s-match regexp value))))
 
 (defmacro org-roam-ql--expand-s-like-function (slot-name-symbol extraction-function)
-  "Return a function that can expand for string match using sql LIKE
-or fallback to using predicate function if `use-regexp' is used."
+  "Define a string matching expansion function for SLOT-NAME-SYMBOL.
+Use SQL LIKE by default, or EXTRACTION-FUNCTION with a predicate
+when the generated function's USE-REGEXP argument is non-nil."
   `(defun ,(intern (format "org-roam-ql--%s-s-like-function" slot-name-symbol))
        (match-string &optional exact use-regexp)
-     ,(format "Expand to nodes with %s that MATCH-STRING. If EXACT is
-non-nil, then will only do exact matches. If USE-REGEXP, then use
-predicate function else use sql LIKE." slot-name-symbol)
+     ,(format "Expand to nodes whose %s matches MATCH-STRING.
+If EXACT is non-nil, only match exact strings.
+If USE-REGEXP is non-nil, use a predicate instead of SQL LIKE." slot-name-symbol)
      (if use-regexp
          (org-roam-ql--process-comparison-function ,extraction-function
                                                    #'org-roam-ql--predicate-s-match
@@ -788,9 +787,9 @@ predicate function else use sql LIKE." slot-name-symbol)
                (format "%%%s%%" match-string))))))
 
 (defun org-roam-ql--file-title-expansion-function (match-string &optional exact use-regexp)
-  "Expand to nodes with file-title that MATCH-STRING. If EXACT is
-non-nil, then will only do exact matches. If USE-REGEXP, then use
-predicate function else use sql LIKE."
+  "Expand to nodes whose file title matches MATCH-STRING.
+If EXACT is non-nil, only match exact strings.
+If USE-REGEXP is non-nil, use a predicate instead of SQL LIKE."
   (if use-regexp
       (org-roam-ql--process-comparison-function #'org-roam-node-file-title
                                                 #'org-roam-ql--predicate-s-match
@@ -805,9 +804,9 @@ predicate function else use sql LIKE."
          (format "%%%s%%" match-string)))))
 
 (defun org-roam-ql--refs-expansion-function (match-string &optional exact use-regexp)
-  "Expand to nodes with refs that MATCH-STRING. If EXACT is
-non-nil, then will only do exact matches. If USE-REGEXP, then use
-predicate function else use sql LIKE."
+  "Expand to nodes whose refs match MATCH-STRING.
+If EXACT is non-nil, only match exact strings.
+If USE-REGEXP is non-nil, use a predicate instead of SQL LIKE."
   (if use-regexp
       (org-roam-ql--process-comparison-function
        #'org-roam-node-refs
@@ -825,9 +824,9 @@ predicate function else use sql LIKE."
          (format "%%%s%%" match-string)))))
 
 (defun org-roam-ql--aliases-expansion-function (match-string &optional exact use-regexp)
-  "Expand to nodes with alias that MATCH-STRING. If EXACT is non-nil,
-then will only do exact matches. If USE-REGEXP, then use predicate
-function else use sql LIKE."
+  "Expand to nodes whose aliases match MATCH-STRING.
+If EXACT is non-nil, only match exact strings.
+If USE-REGEXP is non-nil, use a predicate instead of SQL LIKE."
   (if use-regexp
       (org-roam-ql--process-comparison-function #'org-roam-node-aliases
                                                 (lambda (extracted-value matchcc)
@@ -845,7 +844,8 @@ function else use sql LIKE."
     (s-equals-p value other)))
 
 (defun org-roam-ql--expand-comparison-function (comparison-operator slot-name-symbol)
-  "Return a function that can expand for match using sql =."
+  "Return a SQL match expansion function for SLOT-NAME-SYMBOL.
+Use COMPARISON-OPERATOR to compare the slot with the supplied value."
   (lambda (match)
     `([:select id :from nodes :where (,comparison-operator ,slot-name-symbol $s1)]
       ,match)))
@@ -870,8 +870,8 @@ And its value is a string equal to VALUE."
   "Expansion function for forward links.
 
 Return a list of nodes that have forward links to the node(s)
-that SOURCE-OR-QUERY resolves to. TYPE specifies the link type.
-COMBINE can be :and or :or. If COMBINE is :and, return only nodes
+that SOURCE-OR-QUERY resolves to.  TYPE specifies the link type.
+COMBINE can be :and or :or.  If COMBINE is :and, return only nodes
 that have forward links to all results of SOURCE-OR-QUERY; if :or,
 return nodes that have forward links to any of them."
   (org-roam-ql--expand-link source-or-query type combine nil))
@@ -880,8 +880,8 @@ return nodes that have forward links to any of them."
   "Expansion function for backward links.
 
 Return a list of nodes that have backward links to the node(s)
-that SOURCE-OR-QUERY resolves to. TYPE specifies the link type.
-COMBINE can be :and or :or. If COMBINE is :and, return only nodes
+that SOURCE-OR-QUERY resolves to.  TYPE specifies the link type.
+COMBINE can be :and or :or.  If COMBINE is :and, return only nodes
 that have backward links to all results of SOURCE-OR-QUERY; if :or,
 return nodes that have backward links to any of them."
   (org-roam-ql--expand-link source-or-query type combine t))
@@ -892,8 +892,8 @@ Returns a list of nodes that have back links to any nodes that
 SOURCE-OR-QUERY resolves to, as a list.  TYPE is the type of the link.
 COMBINE can be :and or :or.  If :and, only nodes that have backlinks
 to all results of source-or-query, else if have backlinks to any of
-them.  If is-backlink is nil, return forward links, else return
-backlinks"
+them.  If IS-BACKLINK is nil, return forward links, else return
+backlinks."
   (let* ((-compare-fn #'org-roam-ql--compare-nodes)
          (query-nodes
           (-uniq
@@ -926,7 +926,7 @@ backlinks"
   (funcall f value))
 
 (defun org-roam-ql--read-date-to-ts (read-date)
-  "Convert org date prompt to timestamp."
+  "Convert the Org date prompt string READ-DATE to an integer timestamp."
   (time-convert
    (encode-time (org-read-date-analyze read-date
                                        (current-time)
@@ -955,7 +955,7 @@ COMPARISON can be either '< or '>"
       (pcase comparison
         ('< time-less)
         ('> (not time-less))
-        (_ (user-error "Unknown value for `comparison'. Should be '< or '>"))))))
+        (_ (user-error "Unknown value for `comparison'.  Should be '< or '>"))))))
 
 (defun org-roam-ql--predicate-time< (value time-string)
   "Check if VALUE less than TIME-STRING.
@@ -987,8 +987,9 @@ overwritten."
   (puthash function-name sort-function org-roam-ql--sort-functions))
 
 (defun org-roam-ql--get-sort-fn (sort-fn)
-  "Helper to process sort-fn. If it is a function, return as is, if
-not lookup function registered using `org-roam-ql-register-sort-fn'."
+  "Resolve SORT-FN to a sorting function.
+Return functions unchanged; otherwise look up SORT-FN among functions
+registered using `org-roam-ql-register-sort-fn'."
   (or (and (functionp sort-fn) sort-fn)
       (gethash sort-fn org-roam-ql--sort-functions)
       (user-error (concat "SORT-FN is not a function registered"
@@ -1012,7 +1013,8 @@ DOCSTRING is the documentation string to use for the function."
          (,comparison-function (,getter node2) (,getter node1))))))
 
 (defun org-roam-ql--sort-time-less (val1 val2)
-  "Sort based on time-less-p."
+  "Return non-nil if VAL1 precedes VAL2 according to `time-less-p'.
+Return nil if either value is nil."
   (if (or (null val1) (null val2))
       nil
     (time-less-p (org-roam-ql--time-convert-to-ts val1)
@@ -1101,13 +1103,13 @@ Similar to `org-roam-mode', but doesn't default to the
                                         &optional sort-fn preview-fn)
   "Render an org-roam-ql buffer.
 KIND dictates how SOURCE-OR-QUERY is processed, where the point is
-set when the preview-function is called. KIND can be one of the
+set when the preview-function is called.  KIND can be one of the
 following values:
 - 'nodes - SOURCE-OR-QUERY will be used as is with
-  `org-roam-ql-nodes'. When rendering a given node, it will set the
+  `org-roam-ql-nodes'.  When rendering a given node, it will set the
   point to the value of `org-roam-node-point'.
 - 'backlinks - Will display nodes to any given node in the result from
-  processing SOURCE-OR-QUERY. It would be simliar to having
+  processing SOURCE-OR-QUERY.  It would be simliar to having
   '(backlink-to SOURCE-OR-QUERY), but when the preview function is
   exectued, the point is set to the value of
   `org-roam-backlink-point'.
@@ -1116,7 +1118,7 @@ FILTER-SOURCE-OR-QUERY will be used to further filter the results,
 i.e., a node/backlink being displayed should also be in the result of
 processing FILTER-SOURCE-OR-QUERY with `org-roam-node-ql'
 TITLE is the title, BUFFER-NAME is the name for the buffer.
-See `org-roam-ql-nodes' for SORT-FN. Note that this is applied to the
+See `org-roam-ql-nodes' for SORT-FN.  Note that this is applied to the
 nodes being displayed in the buffer.
 If PREVIEW-FN is non-nil, it will be set as the buffer local value for
 `org-roam-ql-preview-function'.  A nil preview omits the node and its
@@ -1442,7 +1444,7 @@ If there are entries that do not have an ID, it will signal an error"
                           org-roam-ql--buffer-displayed-query
                         `(in-buffer ,(buffer-name)))
                       (org-roam-ql--get-formatted-title org-roam-ql-buffer-title nil "from agenda buffer")
-                      nil 
+                      nil
                       org-roam-ql-buffer-sort
                       org-roam-ql-preview-function))
 
@@ -1451,7 +1453,7 @@ If there are entries that do not have an ID, it will signal an error"
 ;; filtered with org-roam-ql
 ;; *****************************************************************************
 (cl-defun org-roam-ql-backlinks-get (query &key unique)
-  "Return the backlinks for any node in query.
+  "Return the backlinks for any node in QUERY.
 
  When UNIQUE is nil, show all positions where references are found.
  When UNIQUE is t, limit to unique sources."
@@ -1484,7 +1486,7 @@ If there are entries that do not have an ID, it will signal an error"
 
 This is Same as `org-roam-backlinks-section', but can accept a query
 instead of a node and considers the filter
-(`org-roam-ql-buffer-filter') of the current buffer.
+  (`org-roam-ql-buffer-filter') of the current buffer.
 
 When UNIQUE is nil, show all positions where references are found.
 When UNIQUE is t, limit to unique sources.
@@ -1532,7 +1534,7 @@ SECTION-HEADING is the string used as a heading for the backlink section."
         (insert ?\n)))))
 
 (defun org-roam-ql-reflinks-get (query)
-  "Return the reflinks for any node in query."
+  "Return the reflinks for any node in QUERY."
   (let ((refs (org-roam-db-query [:select :distinct [refs:ref links:source links:pos links:properties]
                                   :from refs
                                   :left-join links
@@ -1722,7 +1724,7 @@ Same as `org-roam-reflinks-section', but will take both node or a query."
                      "nodes" "backlinks")
                  'face 'warning)
      " to "
-     (propertize (if in-roam-buffer 
+     (propertize (if in-roam-buffer
                      (format "node %S" (org-roam-node-title org-roam-buffer-current-node))
                    (format "%S" (if (org-roam-ql--check-if-list-of-org-roam-nodes-list
                                      org-roam-ql--buffer-displayed-query)
@@ -1858,8 +1860,8 @@ Same as `org-roam-reflinks-section', but will take both node or a query."
 ;; *****************************************************************************
 
 (defun org-roam-ql-register-dblock-column (identifier fn)
-  "Register a new column to use with dblock.  When IDENTIFIER is seen
-in `:columns' of the org-roam-ql dblock (see
+  "Register FN as a dynamic block column with IDENTIFIER.
+When IDENTIFIER is seen in `:columns' of the org-roam-ql dblock (see
 `org-dblock-write:org-roam-ql'), FN will be called with one parameter,
 a `org-roam-node'."
   (puthash identifier fn org-roam-ql--dblock-column-functions))
@@ -1874,7 +1876,7 @@ PROPERTY is extracted using `org-roam-node-properties'."
 
 Valid parameters include:
   :query    A valid source-or-query (see `org-roam-ql-nodes')
-  :columns  A list of columns. See below for the specifications of columns.
+  :columns  A list of columns.  See below for the specifications of columns.
   :sort     (optional) Name of a registered sort functions.
             See `org-roam-ql-search' for more info on the values for
             sort functions.
@@ -1885,11 +1887,11 @@ Valid parameters include:
 
 Columns:
 Each column with :columns should one of:
-- SYM - A symbol. This will be used as the column title. It can be:
-  - A slot name of `org-roam-node'.For any function/accessor with a
+- SYM - A symbol.  This will be used as the column title.  It can be:
+  - A slot name of `org-roam-node'.  For any function/accessor with a
     name of the form `org-roam-node-<name>', which takes an
     `org-roam-node' as a parameter, <name> can also be used as
-    SYM. For example, if there is a function named
+    SYM.  For example, if there is a function named
     `org-roam-node-short-title', `short-title' can be used as a column
     name (SYM), this will result in a column with the title
     short-title where the content of each row is the result of calling
@@ -1898,14 +1900,14 @@ Each column with :columns should one of:
     `org-roam-ql-register-dblock-column'.
 
 - (SYM NAME) - A list where the first element is a SYM (see above) and
-  the second element should be a string NAME. In this case, the NAME
+  the second element should be a string NAME.  In this case, the NAME
   will be used as the column title as opposed to SYM.
 - ((SYM [NAME]) ARG1 ARG2...) - A list where the first element is
-  similar to the above (SYM NAME) pattern. However, here NAME is
-  optional. If NAME is not provided, SYM will be used as the column
-  title. The corresponding function for SYM will be called with the
+  similar to the above (SYM NAME) pattern.  However, here NAME is
+  optional.  If NAME is not provided, SYM will be used as the column
+  title.  The corresponding function for SYM will be called with the
   remainder of the elements in the list (i.e., ARG1, ARG2, ect.) as
-  arguments after the node. That is, if the corresponding function is
+  arguments after the node.  That is, if the corresponding function is
   FN, it will be called invoked with (apply FN NODE '(ARG1 ARG2 ...)).
 
 
@@ -1913,8 +1915,7 @@ For example, an org-roam-ql dynamic block header could look like
 this (must be a single line in the Org buffer):
 
   #+BEGIN org-roam-ql :query (todo \"TODO\") :columns
-(title (tags \"T\")) :sort \"scheduled\" :take 10 :no-link nil
-"
+  (title (tags \"T\")) :sort \"scheduled\" :take 10 :no-link nil"
   (let ((query (plist-get params :query))
         (columns (->>
                   (plist-get params :columns)
@@ -1962,7 +1963,7 @@ this (must be a single line in the Org buffer):
                                                    (condition-case err
                                                        (apply (cadr it) node (caddr it))
                                                      (wrong-number-of-arguments
-                                                      (user-error "Column %s(%s) could not be processed. Incorrect number of arguments passed. Expected %s"
+                                                      (user-error "Column %s(%s) could not be processed.  Incorrect number of arguments passed.  Expected %s"
                                                                   (car it) (cadr it)
                                                                   (cdr err))))))
                                               (pcase value
